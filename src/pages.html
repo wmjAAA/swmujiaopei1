@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PAGE}} · 西南医科大学附属天府医院</title>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/browser.js"></script>
+</head>
+<body data-page="{{MODE}}">
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="/" aria-label="西南医科大学附属天府医院 · 培训讲座查询">
+      <img src="/hospital-brand.jpg" width="7931" height="1280" alt="西南医科大学附属天府医院">
+    </a>
+  </div>
+</header>
+<!-- QUERY -->
+<main class="wrap query-main">
+  <div class="lookup-layout">
+    <section class="lookup-card" aria-labelledby="page-title">
+      <p class="period">统计年度 <span>2025—2027</span></p>
+      <h1 id="page-title">培训讲座<br>参加次数查询</h1>
+      <p class="intro">输入完整姓名，查看年度次数和参加的场次。</p>
+      <form id="query-form">
+        <label for="name">姓名</label>
+        <input id="name" name="name" required maxlength="65" autocomplete="off" placeholder="请输入完整姓名">
+        <div id="department-field" hidden>
+          <label for="department">同名记录</label>
+          <select id="department" name="department"><option value="">请选择记录</option></select>
+        </div>
+        <button class="primary" type="submit">查询参会记录</button>
+      </form>
+      <div class="demo-actions" {{DEMO_HIDDEN}}><button class="text-button" type="button" id="demo">试查示例记录</button></div>
+      <p class="notice" role="status" id="lookup-status" hidden></p>
+    </section>
+    <img class="campus-photo" src="/hospital-campus.jpg" width="2276" height="1280" alt="西南医科大学附属天府医院院区外景" fetchpriority="high">
+  </div>
+  <section class="card result" id="result" aria-labelledby="result-title" hidden>
+    <div class="section-row"><h2 id="result-title"></h2><p class="secondary" id="updated"></p></div>
+    <dl class="counts">
+      <div><dt>三年合计</dt><dd><span id="count-all"></span><small>场</small></dd></div>
+      <div><dt>2025 年</dt><dd><span id="count-25"></span><small>场</small></dd></div>
+      <div><dt>2026 年</dt><dd><span id="count-26"></span><small>场</small></dd></div>
+      <div><dt>2027 年</dt><dd><span id="count-27"></span><small>场</small></dd></div>
+    </dl>
+    <p class="secondary legacy-details" id="attendance-unavailable" hidden>部分历史参会记录只有场次统计。</p>
+    <div class="attendance-lists" id="attendance-lists">
+      <section aria-labelledby="heading-25"><h3 id="heading-25">2025 年参加场次</h3><ol id="events-25"></ol><p class="secondary" id="empty-25" hidden>暂无参会场次</p></section>
+      <section aria-labelledby="heading-26"><h3 id="heading-26">2026 年参加场次</h3><ol id="events-26"></ol><p class="secondary" id="empty-26" hidden>暂无参会场次</p></section>
+      <section aria-labelledby="heading-27"><h3 id="heading-27">2027 年参加场次</h3><ol id="events-27"></ol><p class="secondary" id="empty-27" hidden>暂无参会场次</p></section>
+    </div>
+  </section>
+  <aside class="help-row"><span class="help-icon" aria-hidden="true">i</span><p>对参会记录有疑问时，请联系培训讲座管理员。</p></aside>
+</main>
+<footer><div class="wrap">西南医科大学附属天府医院</div></footer>
+<a class="mode-switch" href="/admin">管理后台</a>
+</body></html>
+<!-- ADMIN -->
+<main class="wrap admin-main">
+  <div class="admin-heading">
+    <p class="period">统计年度 <span>2025—2027</span></p>
+    <h1>培训讲座数据管理</h1>
+    <p>发布讲座并收集扫码签到，或导入历史参会汇总。</p>
+  </div>
+  <nav class="action-row admin-nav" aria-label="管理入口"><a class="text-button" href="#activities">培训讲座管理</a><a class="text-button" href="#excel-import">Excel 历史汇总</a></nav>
+  <section class="card admin-access" aria-label="管理员访问">
+    <label for="password">管理员密码</label>
+    <input type="password" id="password" required maxlength="128" autocomplete="current-password" placeholder="请输入管理员密码">
+  </section>
+  <section class="card activities-card" id="activities" aria-labelledby="activities-title">
+    <h2 id="activities-title">培训讲座管理</h2>
+    <form id="activity-form">
+      <label for="activity-title">活动名称</label>
+      <input id="activity-title" required maxlength="120" placeholder="例如：临床思维专题讲座">
+      <label for="activity-date">活动日期</label>
+      <input id="activity-date" type="date" min="2025-01-01" max="2027-12-31" required>
+      <div class="action-row"><button class="primary" type="submit">发布活动并生成二维码</button><button class="text-button" type="button" id="refresh-activities">查看已有活动</button></div>
+    </form>
+    <p class="notice" id="activities-status" role="status" hidden></p>
+    <div class="activity-manage" id="activity-manage" hidden>
+      <label for="activity-select">选择活动</label>
+      <select id="activity-select"></select>
+      <div class="live-grid">
+        <div class="qr-panel">
+          <div class="qr-frame">
+            <canvas id="activity-qr" hidden width="240" height="240" aria-label="活动签到二维码" role="img"></canvas>
+          </div>
+          <div class="action-row">
+            <a id="activity-link" class="text-button" target="_blank" rel="noopener" href="/check-in">打开签到页</a>
+            <button class="text-button" id="copy-activity-link" type="button">复制签到链接</button>
+            <a class="text-button" id="download-qr" download="活动签到二维码.png">下载当前二维码</a>
+          </div>
+          <input class="qr-url" id="activity-url" aria-label="签到链接" readonly>
+          <p class="secondary qr-hint" id="qr-hint">使用微信「扫一扫」打开签到页。</p>
+        </div>
+        <div class="roster-panel">
+          <h3>签到管理</h3>
+          <p class="secondary" id="roster-count"></p>
+          <div class="action-row">
+            <button class="text-button" id="toggle-activity" type="button"></button>
+            <button class="text-button danger" id="delete-activity" type="button">删除此讲座</button>
+          </div>
+        </div>
+      </div>
+      <div class="roster-section">
+        <div class="section-row"><h3>签到名单</h3><button class="text-button" id="export-roster" type="button">导出签到表（Excel）</button></div>
+        <details id="add-attendee">
+          <summary>补录人员</summary>
+          <form id="add-attendee-form" class="add-attendee-form">
+            <div><label for="manual-name">姓名</label><input id="manual-name" maxlength="65" required></div>
+            <div><label for="manual-employee-id">工号</label><input id="manual-employee-id" maxlength="32" autocomplete="off" required></div>
+            <div id="manual-unit-field"><label for="manual-unit">科室（选填）</label><input id="manual-unit" maxlength="65"></div>
+            <div id="manual-choice-field" hidden><label for="manual-choice">同名记录</label><select id="manual-choice"></select></div>
+            <button class="primary" type="submit">添加到签到名单</button>
+          </form>
+        </details>
+        <p class="notice" id="roster-status" role="status" hidden></p>
+        <p class="secondary" id="empty-roster" hidden>暂无人员签到。</p>
+        <div class="table-scroll" id="roster-table"><table><thead><tr><th scope="col">姓名</th><th scope="col">工号</th><th scope="col">科室／记录</th><th scope="col">签到时间</th><th scope="col">操作</th></tr></thead><tbody id="roster-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+  <h2 id="excel-import" class="excel-heading">Excel 历史汇总</h2>
+  <ol class="steps" aria-label="更新流程"><li class="active">上传 Excel</li><li>核对预览</li><li>确认发布</li></ol>
+  <section class="card import-card" aria-labelledby="import-title">
+    <div class="section-row"><h2 id="import-title">上传参会汇总表</h2><a class="text-button" href="/attendance-template.xlsx" download="2025—2027年培训讲座参会汇总模板.xlsx">下载 Excel 模板</a></div>
+    <form id="upload-form">
+      <label class="dropzone" for="file">
+        <strong>选择或拖入 Excel 文件</strong>
+        <span>支持 2025—2027 年新版汇总表和 2025—2026 年旧版汇总表（.xlsx）。</span>
+        <input id="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+      </label>
+      <button class="primary" type="submit">检查并预览</button>
+    </form>
+    <p class="notice" role="status" id="admin-status" hidden></p>
+  </section>
+  <section class="card preview" id="preview" aria-labelledby="preview-title" hidden>
+    <h2 id="preview-title">核对待发布数据</h2>
+    <p id="summary"></p>
+    <p class="secondary" id="preview-note"></p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">姓名</th><th scope="col">科室</th><th scope="col">2025 年</th><th scope="col">2026 年</th><th scope="col">2027 年</th><th scope="col">本表合计</th></tr></thead><tbody id="preview-rows"></tbody></table></div>
+    <label class="check"><input type="checkbox" id="confirm">我已核对数据，同意用本次上传的完整汇总表更新历史参会记录。</label>
+    <button class="primary" id="publish" type="button" disabled>确认发布</button>
+  </section>
+  <aside class="help-row"><span class="help-icon" aria-hidden="true">i</span><p><strong>填表说明</strong>在参加场次的对应单元格填写「√」，其余留空。保留年份行和场次表头，发布时会更新 Excel 历史记录，扫码签到继续计入统计。</p></aside>
+</main>
+<footer><div class="wrap">西南医科大学附属天府医院</div></footer>
+<a class="mode-switch" href="/">返回查询</a>
+<script defer src="/xlsx.js"></script>
+<script defer src="/qrcode.js"></script>
+<script defer src="/check-in-browser.js?v=dynamic1"></script>
+</body></html>
+
+<!-- CHECKIN -->
+<main class="wrap check-in-main">
+  <section class="card check-in-card" aria-labelledby="check-in-title">
+    <p class="period">培训讲座签到</p>
+    <h1 id="check-in-title">{{TITLE}}</h1>
+    <p class="secondary" id="check-in-date">{{DATE}}</p>
+    <p class="notice" id="check-in-status" role="status">正在加载活动…</p>
+    <form id="check-in-form" data-admission="{{ADMISSION}}" hidden>
+      <label for="attendee-name">姓名</label>
+      <input id="attendee-name" required maxlength="65" autocomplete="name" placeholder="请输入完整姓名">
+      <label for="attendee-employee-id">工号</label>
+      <input id="attendee-employee-id" required maxlength="32" autocomplete="off" autocapitalize="none" placeholder="请输入本人完整工号">
+      <div id="attendee-unit-field">
+        <label for="attendee-unit">科室（选填）</label>
+        <input id="attendee-unit" maxlength="65" placeholder="首次签到时可填写所在科室">
+      </div>
+      <div id="attendee-choice-field" hidden>
+        <label for="attendee-choice">同名记录</label>
+        <select id="attendee-choice"><option value="">请选择对应记录</option></select>
+      </div>
+      <button class="primary" type="submit">确认签到</button>
+    </form>
+    <a href="/" class="text-button check-in-query">查看我的参会记录</a>
+  </section>
+</main>
+<footer><div class="wrap">西南医科大学附属天府医院</div></footer>
+<script defer src="/check-in-browser.js?v=dynamic1"></script>
+</body></html>
